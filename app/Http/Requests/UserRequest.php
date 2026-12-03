@@ -3,33 +3,39 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Get the validation rules for creating or updating a user.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
-    {   // Obtém o ID do usuário da rota, se estiver presente
-        $userID= $this->route('user');
+    {
+        $user = $this->route('user');
 
         return [
-            //Validação dos campos do formulário
-            'name'=>'required',
-            'email'=> 'required|email|unique:users,email,' . ( $userID ? $userID->id : null),// Verifica se o email é único, exceto para o usuário atual
-            'password'=> 'required|min:6',
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user),
+            ],
+            'password' => $this->isMethod('post')
+                ? ['required', 'string', 'min:8']
+                : [Rule::excludeIf(blank($this->input('password'))), 'sometimes', 'string', 'min:8'],
         ];
     }
+
     public function messages(): array
     {
         return [
@@ -38,8 +44,7 @@ class UserRequest extends FormRequest
             'email.email' => 'O campo e-mail deve ser um endereço de e-mail válido.',
             'email.unique' => 'O e-mail informado já está em uso.',
             'password.required' => 'O campo senha é obrigatório.',
-            'password.min' => 'O campo senha deve ter pelo menos 6 caracteres.',
+            'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
         ];
     }
-
 }
