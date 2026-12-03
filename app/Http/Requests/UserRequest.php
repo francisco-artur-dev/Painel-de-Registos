@@ -32,7 +32,7 @@ class UserRequest extends FormRequest
             ],
             'password' => $this->isMethod('post')
                 ? ['required', 'string', 'min:8']
-                : ['sometimes', 'nullable', 'string', 'min:8'],
+                : [Rule::excludeIf(blank($this->input('password'))), 'sometimes', 'string', 'min:8'],
         ];
     }
 
