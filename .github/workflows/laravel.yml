@@ -29,6 +29,14 @@ jobs:
         run: |
           mkdir -p database
           touch database/database.sqlite
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build frontend assets
+        run: npm run build
       - name: Run database migrations
         env:
           DB_CONNECTION: sqlite
