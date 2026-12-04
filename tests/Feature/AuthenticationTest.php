@@ -19,14 +19,15 @@ class AuthenticationTest extends TestCase
 
     public function test_non_admin_users_cannot_access_the_user_management_panel(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $user = User::factory()->create();
 
         $this->actingAs($user)->get(route('users.index'))->assertForbidden();
     }
 
     public function test_admin_can_access_the_panel(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
 
         $this->actingAs($admin)->get(route('users.index'))->assertOk();
     }
@@ -36,8 +37,8 @@ class AuthenticationTest extends TestCase
         $admin = User::factory()->create([
             'email' => 'admin@example.com',
             'password' => 'a-long-secure-password',
-            'is_admin' => true,
         ]);
+        $admin->forceFill(['is_admin' => true])->save();
 
         $this->post(route('login.store'), [
             'email' => $admin->email,
@@ -51,7 +52,6 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create([
             'password' => 'a-long-secure-password',
-            'is_admin' => false,
         ]);
 
         $this->post(route('login.store'), [
@@ -64,7 +64,8 @@ class AuthenticationTest extends TestCase
 
     public function test_logout_invalidates_the_authenticated_session(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
 
         $this->actingAs($admin)->post(route('logout'))->assertRedirect(route('login'));
 
