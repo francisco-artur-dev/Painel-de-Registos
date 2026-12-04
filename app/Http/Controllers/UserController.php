@@ -1,65 +1,68 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Http\Controllers\Controller;
+
 use App\Http\Requests\UserRequest;
 use App\Models\User;
-
-
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    //carregar view index
-    public function index()
-    {    //
-        $usuarios= User::orderBy('id')->get(); // Recupera todos os usuários do banco de dados, ordenados por ID em ordem crescente
-        return view('users.index', ['usuarios' => $usuarios]); // Passa os usuários para a view index
-    }
-
-    public function show(User $user)
+    public function index(): View
     {
-        // Exibe os detalhes do usuário selecionado
-        return view('users.show', ['user' => $user]);
+        $usuarios = User::query()->orderBy('id')->paginate(15);
+
+        return view('users.index', compact('usuarios'));
     }
 
-    // carregar a view usuário
-    public function create()
+    public function show(User $user): View
+    {
+        return view('users.show', compact('user'));
+    }
+
+    public function create(): View
     {
         return view('users.create');
     }
 
-    public function store(UserRequest $request)
+    public function store(UserRequest $request): RedirectResponse
     {
-        // carregar a validação do formulário
-        $data = $request->validated(); // valida o request usando UserRequest
+        User::create($request->validated());
 
-        User::create($data); // Cria ou cadastra o usuário na BD
-
-        // Redireciona para a rota de index com uma mensagem de sucesso
-         return redirect()->route('users.index')->with('success', 'Usuário cadastrado com sucesso.');
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'Usuário cadastrado com sucesso.');
     }
 
-    public function edit(User $user)
+    public function edit(User $user): View
     {
-        // Exibe o formulário de edição do usuário selecionado
-        return view('users.edit', ['user' => $user]);
+        return view('users.edit', compact('user'));
     }
 
-    public function update(UserRequest $request, User $user)
+    public function update(UserRequest $request, User $user): RedirectResponse
     {
-        // Atualiza os dados do usuário com base na validação do formulário
         $data = $request->validated();
-        $user->update($data); // Atualiza o usuário no banco de dados
 
-        // Redireciona para a rota de index com uma mensagem de sucesso
-        return redirect()->route('users.show', ['user' => $user->id])->with('success', 'Usuário atualizado com sucesso.');
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        $user->update($data);
+
+        return redirect()
+            ->route('users.show', $user)
+            ->with('success', 'Usuário atualizado com sucesso.');
     }
-    public function destroy(User $user)
+
+    public function destroy(User $user): RedirectResponse
     {
-        // Exclui o usuário selecionado
+        abort_if($user->is_admin, 403, 'Contas administrativas não podem ser eliminadas por este painel.');
+
         $user->delete();
 
-        // Redireciona para a rota de index com uma mensagem de sucesso
-        return redirect()->route('users.index')->with('success', 'Usuário excluído com sucesso.');
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'Usuário excluído com sucesso.');
     }
 }
