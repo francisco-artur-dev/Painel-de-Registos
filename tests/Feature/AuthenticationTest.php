@@ -62,6 +62,20 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_administrators_cannot_be_deleted_through_the_user_crud(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $anotherAdmin = User::factory()->create();
+        $anotherAdmin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $anotherAdmin))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $anotherAdmin->id]);
+    }
+
     public function test_logout_invalidates_the_authenticated_session(): void
     {
         $admin = User::factory()->create();
