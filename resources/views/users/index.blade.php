@@ -51,6 +51,7 @@
             @endforelse
         </tbody>
     </table>
+    {{ $usuarios->links() }}
 </div>
                 
     </div>
