@@ -10,9 +10,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
-        $name = env('ADMIN_NAME', 'Administrador');
+        $email = config('app.admin.email');
+        $password = config('app.admin.password');
+        $name = config('app.admin.name', 'Administrador');
 
         if ($email === null && $password === null) {
             return;
