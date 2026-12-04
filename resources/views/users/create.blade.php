@@ -27,7 +27,7 @@
 
                 <div class="col-md-6">
                     <label for="password" class="form-label">Senha:</label>
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Senha com minimo de 6 caracteres" value="{{old ('password')}}">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Mínimo de 12 caracteres" minlength="12" autocomplete="new-password" required>
                 </div>
 
                 <div class="col-12">
