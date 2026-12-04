@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 class DatabaseSeeder extends Seeder
@@ -23,13 +22,10 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Configure ADMIN_EMAIL válido e ADMIN_PASSWORD com pelo menos 16 caracteres.');
         }
 
-        User::updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'password' => Hash::make($password),
-                'is_admin' => true,
-            ]
-        );
+        $admin = User::firstOrNew(['email' => $email]);
+        $admin->name = $name;
+        $admin->password = $password;
+        $admin->is_admin = true;
+        $admin->save();
     }
 }
